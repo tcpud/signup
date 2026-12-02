@@ -203,8 +203,7 @@ async function api(action, data = {}) {
   if (!API_URL) return demo(action, data);
   // text/plain keeps this a "simple" request, so the browser skips the CORS preflight
   const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action, ...data }) });
-  if (!res.ok) throw new Error("The sign-up service returned an error (" + res.status + "). Try again in a moment.");
-  return res.json();
+  if (!res.ok) { let t = ""; try { t = (await res.text()).slice(0, 300); } catch (e) {} throw new Error("The sign-up service returned an error (" + res.status + "). " + t); }  return res.json();
 }
 
 /* ===== Helpers ===== */
