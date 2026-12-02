@@ -1,0 +1,473 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Staff Sign-ups</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@600;800&family=Public+Sans:wght@400;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: practical, friendly office tool
+   IDEA: the clipboard sign-up sheet pinned in the break room
+   PICTURE: the sheet itself, tasks down the page, names written in
+   COLOUR/TYPE: deep lake blue band, white paper, one coral accent; Archivo + Public Sans
+   LAYOUT: blue header band with ridge line, one paper column up to 880px */
+:root{color-scheme:light dark;
+  --bg:light-dark(#e8eef0,#0b1b21);--paper:light-dark(#ffffff,#13262e);--ink:light-dark(#10232b,#e4eef1);
+  --mute:light-dark(#53666e,#9db2b9);--line:light-dark(#d4dee2,#284450);--soft:light-dark(#f2f6f7,#0f2128);
+  --lake:#0b5a73;--lake2:light-dark(#0b5a73,#6cc3dd);--acc:#d9482f;--ok:light-dark(#2b7a4d,#80d3a2)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 "Public Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,system-ui,sans-serif;line-height:1.1;margin:0;text-wrap:balance}
+.wrap{max-width:880px;margin:0 auto}
+header{background:var(--lake);color:#fff;padding:26px max(5vw,16px) 70px;position:relative}
+header svg{position:absolute;left:0;bottom:-1px;width:100%;height:46px}
+header h1{font-size:clamp(30px,5vw,44px);font-weight:800}
+header p{margin:6px 0 0;opacity:.88;max-width:60ch}
+.demo{display:inline-block;margin-top:12px;background:rgba(255,255,255,.14);border-radius:8px;padding:6px 12px;font-size:14px}
+main{padding:0 max(5vw,16px) 40px;margin-top:-40px;position:relative}
+.paper{background:var(--paper);border-radius:14px;box-shadow:0 1px 2px rgba(0,0,0,.08),0 14px 34px -14px rgba(5,40,55,.4);padding:clamp(18px,3.5vw,36px)}
+.foot{text-align:center;font-size:14px;margin:18px 0 0}
+.bar{display:flex;flex-wrap:wrap;gap:12px;align-items:center;justify-content:space-between;margin-bottom:18px}
+.bar h2{font-size:24px}
+a{color:var(--lake2)}
+.back{display:inline-flex;align-items:center;min-height:44px;font-weight:600;text-decoration:none}
+.btn{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:10px;border:0;background:var(--lake);color:#fff;font:600 16px "Public Sans",sans-serif;text-decoration:none;cursor:pointer}
+.btn.acc{background:var(--acc)}
+.btn.ghost{background:transparent;color:var(--lake2);border:1.5px solid var(--line)}
+.btn.sm{min-height:40px;padding:0 14px;font-size:15px}
+.btn.del{background:transparent;color:var(--acc);border:1.5px solid var(--line)}
+.btn[data-armed],.link[data-armed]{background:var(--acc);color:#fff;border-color:var(--acc)}
+.btn:disabled{opacity:.55;cursor:wait}
+.link{background:none;border:0;border-radius:6px;color:var(--acc);font:600 14px "Public Sans",sans-serif;cursor:pointer;padding:6px 8px;min-height:32px}
+:focus-visible{outline:3px solid var(--lake2);outline-offset:2px}
+.row{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:6px 20px;padding:18px 0;border-top:1px solid var(--line);color:inherit;text-decoration:none;align-items:center}
+a.row:hover h3{color:var(--lake2)}
+.row h3{font-size:20px}
+.row p{margin:4px 0 0;color:var(--mute);display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden}
+.meta{text-align:right;color:var(--mute);font-size:14px;display:grid}
+.meta b{color:var(--ink);font-weight:600;white-space:nowrap}
+.badge{display:inline-block;font-size:13px;font-weight:600;padding:2px 10px;border-radius:99px;background:var(--soft);color:var(--mute);margin-right:6px}
+.badge.on{background:var(--ok);color:var(--paper)}
+.when{font:600 18px Archivo,sans-serif;margin:8px 0 0}
+.evgrid{display:grid;grid-template-columns:10em 7.5em 7.5em minmax(0,1fr);gap:8px;padding:12px;border-radius:10px;background:var(--soft)}
+@media(max-width:600px){.evgrid{grid-template-columns:repeat(2,minmax(0,1fr))}.evgrid .loc{grid-column:1/-1}}
+.desc{color:var(--mute);margin:8px 0 0;white-space:pre-line;max-width:65ch}
+.tools{display:flex;flex-wrap:wrap;gap:10px;margin:18px 0 6px}
+.closed{background:var(--soft);border-left:4px solid var(--acc);padding:10px 14px;border-radius:6px;margin-top:14px}
+.day{margin-top:26px}
+.day h3{font-size:17px;padding-bottom:8px;border-bottom:2px solid var(--ink)}
+.slot{display:grid;grid-template-columns:7.2em minmax(0,1fr) 8.5em;gap:8px 18px;padding:14px 0;border-bottom:1px solid var(--line);align-items:start}
+.slot.nt{grid-template-columns:minmax(0,1fr) 8.5em}
+.time{font:600 17px Archivo,sans-serif;white-space:nowrap}
+.time small{display:block;font:400 14px "Public Sans",sans-serif;color:var(--mute)}
+.what{font-weight:600;font-size:17px}
+.who{list-style:none;margin:4px 0 0;padding:0}
+.who li{padding:2px 0}
+.note{color:var(--mute);font-size:14px}
+.me{color:var(--ok);font-weight:600}
+.who .open{color:var(--mute);font-style:italic}
+.cap{display:grid;gap:6px;justify-items:end;font-size:14px;color:var(--mute)}
+.cap i{display:block;width:100%;height:6px;border-radius:3px;background:var(--line);overflow:hidden}
+.cap i b{display:block;height:100%;background:var(--lake2)}
+.cap .full{color:var(--acc);font-weight:600}
+form.sign{grid-column:1/-1;background:var(--soft);border-radius:10px;padding:16px;display:grid;gap:12px;grid-template-columns:repeat(2,minmax(0,1fr))}
+.full-w{grid-column:1/-1}
+label{display:grid;gap:4px;font-size:14px;font-weight:600}
+label span{font-weight:400;color:var(--mute)}
+label.check{display:flex;align-items:center;gap:10px;font-size:16px;min-height:44px}
+label.check input{width:22px;height:22px;min-height:0}
+input,textarea{font:16px "Public Sans",sans-serif;min-height:44px;padding:8px 12px;border:1.5px solid var(--line);border-radius:8px;background:var(--paper);color:var(--ink);width:100%}
+textarea{min-height:88px;resize:vertical}
+.err{color:var(--acc);font-weight:600;margin:0}
+.actions{display:flex;flex-wrap:wrap;gap:10px;align-items:center}
+.empty,.status{color:var(--mute);padding:24px 0;text-align:center}
+.stack-f{display:grid;gap:16px}
+.tasks{display:grid;gap:10px}
+.trow{display:grid;grid-template-columns:minmax(0,1.6fr) 7.5em 10em 7.5em 7.5em 44px;gap:8px;align-items:end;padding:10px;border-radius:10px;background:var(--soft)}
+.trow label{font-size:13px}
+.trow .cnt{grid-column:1/-1;margin:0;font-size:13px;color:var(--mute)}
+.trow .cnt.warn{color:var(--acc);font-weight:600}
+.x{min-height:44px;border:0;background:none;color:var(--acc);font-size:22px;cursor:pointer;border-radius:8px}
+.hint{font-size:14px;color:var(--mute);margin:0}
+.adm{margin-top:34px;padding-top:22px;border-top:2px solid var(--ink)}
+.adm h3{font-size:20px;margin-bottom:10px}
+.aslot{padding:10px 0;border-bottom:1px solid var(--line)}
+.danger{border-top-color:var(--acc)}
+#toast{position:fixed;left:50%;bottom:20px;transform:translate(-50%,120px);background:var(--ink);color:var(--paper);padding:12px 18px;border-radius:10px;font-weight:600;transition:transform .25s;max-width:90vw}
+#toast.on{transform:translate(-50%,0)}
+@media(prefers-reduced-motion:reduce){#toast{transition:none}}
+@media(max-width:760px){.trow{grid-template-columns:repeat(2,minmax(0,1fr))}.trow .tname{grid-column:1/-1}.trow .x{grid-column:2;justify-self:end}}
+@media(max-width:600px){
+  .slot{grid-template-columns:minmax(0,1fr) auto}.time{grid-column:1/-1}.slot.nt{grid-template-columns:minmax(0,1fr) auto}
+  .cap{min-width:6.5em}
+  form.sign{grid-template-columns:minmax(0,1fr)}
+  .row{grid-template-columns:minmax(0,1fr)}.meta{text-align:left}
+}
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <h1 id="title">Staff sign-ups</h1>
+    <p id="sub">Pick a sheet and add your name. No account needed.</p>
+    <div id="demo"></div>
+  </div>
+  <svg viewBox="0 0 1200 46" preserveAspectRatio="none" aria-hidden="true"><path style="fill:var(--bg)" d="M0 46V30l90-14 70 10 110-22 90 20 80-12 70 8 120-24 100 22 70-10 90 14 110-20 90 16 110-10v58z"/></svg>
+</header>
+<main><div class="wrap">
+  <div class="paper" id="app"><p class="status">Loading…</p></div>
+  <p class="foot"><a href="#admin">Organizer admin</a></p>
+</div></main>
+<div id="toast" role="status" aria-live="polite"></div>
+
+<script>
+{
+/* ===== SETTINGS ===== */
+// Paste your Power Automate "When an HTTP request is received" URL here.
+// Leave it blank to run in demo mode with sample data (nothing is saved).
+const API_URL = "";
+
+// Calendar invites only go to addresses at this domain (blank = any address).
+const EMAIL_DOMAIN = "tcpud.org";
+
+// Starting point for the "Start from White Elephant template" button in admin
+const TEMPLATE = {
+  title: "White Elephant gift exchange",
+  description: "Help get the White Elephant party ready. Pick a task and add your name.",
+  location: "",
+  tasks: [{ label: "Table setup", capacity: 3 }, { label: "Pizza pickup", capacity: 2 }, { label: "Plates and ice setup", capacity: 2 }]
+};
+
+const $ = s => document.querySelector(s);
+const app = $("#app");
+const esc = v => String(v ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const rid = p => p + Math.random().toString(36).slice(2, 8);
+
+/* Saved in this browser only: my own sign-ups (so I can remove them), my name, and the admin PIN for this tab */
+let mine = {}, lastName = "", lastEmail = "", pin = "";
+try { mine = JSON.parse(localStorage.getItem("tcpud-signups-mine") || "{}"); lastName = localStorage.getItem("tcpud-signups-name") || ""; lastEmail = localStorage.getItem("tcpud-signups-email") || ""; pin = sessionStorage.getItem("tcpud-signups-pin") || ""; } catch (e) {}
+const remember = () => { try { localStorage.setItem("tcpud-signups-mine", JSON.stringify(mine)); localStorage.setItem("tcpud-signups-name", lastName); localStorage.setItem("tcpud-signups-email", lastEmail); } catch (e) {} };
+const setPin = v => { pin = v; try { v ? sessionStorage.setItem("tcpud-signups-pin", v) : sessionStorage.removeItem("tcpud-signups-pin"); } catch (e) {} };
+
+/* ===== Demo backend (used only when API_URL is blank) ===== */
+const demo = (() => {
+  let next = 100;
+  const t0 = new Date(), day = n => { const x = new Date(t0.getFullYear(), t0.getMonth(), t0.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  const sheets = [
+    { id: 1, title: TEMPLATE.title, isOpen: true, description: TEMPLATE.description, eventDate: day(16), eventStart: "11:30", eventEnd: "13:30", location: "Board room",
+      slots: JSON.stringify(TEMPLATE.tasks.map((t, i) => ({ id: "t" + (i + 1), label: t.label, capacity: t.capacity, date: "", start: "", end: "" }))) },
+    { id: 2, title: "Community Center open house: table shifts", isOpen: false, description: "Staff the info table and hand out the survey card.",
+      slots: JSON.stringify([{ id: "a", date: "2026-10-15", start: "16:00", end: "17:00", label: "Info table", capacity: 2 }, { id: "b", date: "2026-10-15", start: "17:00", end: "18:00", label: "Info table", capacity: 2 }]) }];
+  const entries = [
+    { id: 1, sheetId: 1, slotId: "t1", name: "Maria G.", email: "maria@example.org", note: "", code: "x" },
+    { id: 2, sheetId: 1, slotId: "t2", name: "Tom B.", email: "", note: "Can drive the truck", code: "x" },
+    { id: 3, sheetId: 2, slotId: "a", name: "Dan K.", email: "", note: "", code: "x" },
+    { id: 4, sheetId: 2, slotId: "a", name: "Lena W.", email: "", note: "", code: "x" }];
+  const drop = test => { for (let i = entries.length - 1; i >= 0; i--) if (test(entries[i])) entries.splice(i, 1); };
+  return async (action, q) => {
+    await new Promise(r => setTimeout(r, 250));
+    if (action.startsWith("admin") && q.pin !== "1234") return { ok: false, error: "Organizer PIN is incorrect." };
+    const s = sheets.find(x => x.id == q.sheetId);
+    switch (action) {
+      case "sheets": return { ok: true, sheets: sheets.filter(x => x.isOpen).map(({ id, title, description, slots, eventDate }) => ({ id, title, description, slots, eventDate })) };
+      case "sheet": return s ? { ok: true, sheet: s, entries: entries.filter(e => e.sheetId == s.id).map(({ id, slotId, name, note }) => ({ id, slotId, name, note })) } : { ok: false, error: "That sheet was not found." };
+      case "signup": {
+        const slot = s && JSON.parse(s.slots).find(x => x.id === q.slotId);
+        if (!slot || !s.isOpen || entries.filter(e => e.sheetId == s.id && e.slotId === slot.id).length >= slot.capacity) return { ok: false, error: "Sorry, that task is full or closed." };
+        const e = { id: ++next, sheetId: s.id, slotId: slot.id, name: q.name, email: q.email, note: q.note, code: rid("c") };
+        entries.push(e); return { ok: true, id: e.id, cancelCode: e.code };
+      }
+      case "cancel": { const n = entries.length; drop(e => e.id == q.entryId && e.code === q.cancelCode); return n > entries.length ? { ok: true } : { ok: false, error: "Could not remove that sign-up." }; }
+      case "adminSheets": return { ok: true, sheets: sheets.map(({ id, title, description, isOpen, slots, eventDate }) => ({ id, title, description, isOpen, slots, eventDate })) };
+      case "adminSheet": return s ? { ok: true, sheet: s, entries: entries.filter(e => e.sheetId == s.id).map(({ id, slotId, name, email, note }) => ({ id, slotId, name, email, note })) } : { ok: false, error: "That sheet was not found." };
+      case "adminSave": {
+        const data = { title: q.title, description: q.description, isOpen: !!q.isOpen, slots: JSON.stringify(q.slots), eventDate: q.eventDate, eventStart: q.eventStart, eventEnd: q.eventEnd, location: q.location };
+        if (!q.sheetId) { const n = { id: ++next, ...data }; sheets.push(n); return { ok: true, id: n.id }; }
+        if (!s) return { ok: false, error: "That sheet was not found." };
+        Object.assign(s, data);
+        const ids = q.slots.map(x => x.id); drop(e => e.sheetId == s.id && !ids.includes(e.slotId));
+        return { ok: true, id: s.id };
+      }
+      case "adminDeleteSheet": { const i = sheets.indexOf(s); if (i < 0) return { ok: false, error: "That sheet was not found." }; sheets.splice(i, 1); drop(e => e.sheetId == q.sheetId); return { ok: true }; }
+      case "adminRemoveEntry": drop(e => e.id == q.entryId); return { ok: true };
+    }
+    return { ok: false, error: "Unknown request." };
+  };
+})();
+
+async function api(action, data = {}) {
+  if (action.startsWith("admin")) data = { pin, ...data };
+  if (!API_URL) return demo(action, data);
+  // text/plain keeps this a "simple" request, so the browser skips the CORS preflight
+  const res = await fetch(API_URL, { method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify({ action, ...data }) });
+  if (!res.ok) throw new Error("The sign-up service returned an error (" + res.status + "). Try again in a moment.");
+  return res.json();
+}
+
+/* ===== Helpers ===== */
+const slotsOf = s => { try { return typeof s.slots === "string" ? JSON.parse(s.slots || "[]") : (s.slots || []); } catch (e) { return []; } };
+const pd = s => { const [y, m, d] = String(s).split("-").map(Number); return new Date(y, (m || 1) - 1, d || 1); };
+const fDate = s => pd(s).toLocaleDateString("en-US", { weekday: "short", month: "short", day: "numeric" });
+const fTime = t => { if (!t) return ""; let [h, m] = t.split(":").map(Number); const ap = h >= 12 ? "PM" : "AM"; h = h % 12 || 12; return h + ":" + String(m || 0).padStart(2, "0") + " " + ap; };
+const isOpen = s => !(s.isOpen === false || s.isOpen === "false" || s.isOpen === 0);
+const plural = (n, w) => n + " " + w + (n === 1 ? "" : "s");
+const toast = msg => { const t = $("#toast"); t.textContent = msg; t.classList.add("on"); clearTimeout(toast.h); toast.h = setTimeout(() => t.classList.remove("on"), 2800); };
+const head = (t, s) => { $("#title").textContent = t; $("#sub").textContent = s; document.title = t.length > 30 ? "Staff Sign-ups" : t; };
+const loading = m => { app.innerHTML = `<p class="status">${esc(m || "Loading…")}</p>`; };
+const fail = (e, back) => { app.innerHTML = `<p class="status">${esc(e && e.message ? e.message : e || "Something went wrong.")}</p><p style="text-align:center"><a class="back" href="${back || "#"}">Go back</a></p>`; };
+// Two-tap confirm: first tap arms the button, second tap within 4 seconds does it
+const sure = (b, label) => {
+  if (b.dataset.armed) return true;
+  b.dataset.armed = "1"; b.dataset.orig = b.textContent; b.textContent = label || "Tap again to confirm";
+  setTimeout(() => { if (b.isConnected && b.dataset.armed) { delete b.dataset.armed; b.textContent = b.dataset.orig; } }, 4000);
+  return false;
+};
+const range = (sl, s) => { const d = [...new Set(sl.map(x => x.date).concat(s && s.eventDate).filter(Boolean))].sort(); return !d.length ? "" : d.length === 1 ? fDate(d[0]) : fDate(d[0]) + " to " + fDate(d[d.length - 1]); };
+const whenLine = s => [s.eventDate && fDate(s.eventDate), s.eventStart && fTime(s.eventStart) + (s.eventEnd ? " to " + fTime(s.eventEnd) : ""), s.location].filter(Boolean).join("  ·  ");
+const okEmail = v => !v || !EMAIL_DOMAIN || v.toLowerCase().endsWith("@" + EMAIL_DOMAIN.toLowerCase());
+if (!API_URL) $("#demo").innerHTML = '<span class="demo">Demo mode: sample data, nothing is saved. Demo organizer PIN is 1234.</span>';
+
+/* ===== Public: list of open sheets ===== */
+async function home() {
+  head("Staff sign-ups", "Pick a sheet and add your name. No account needed.");
+  loading();
+  let r; try { r = await api("sheets"); } catch (e) { return fail(e); }
+  if (!r.ok) return fail(r.error);
+  const rows = (r.sheets || []).map(s => {
+    const sl = slotsOf(s), spots = sl.reduce((a, x) => a + (Number(x.capacity) || 0), 0);
+    return `<a class="row" href="#sheet-${esc(s.id)}"><div><h3>${esc(s.title)}</h3><p>${esc(s.description)}</p></div>
+      <div class="meta"><b>${esc(range(sl, s))}</b><span>${plural(sl.length, "task")}, ${plural(spots, "spot")}</span></div></a>`;
+  }).join("");
+  app.innerHTML = `<div class="bar"><h2>Open sheets</h2></div>${rows || '<p class="empty">No open sheets right now.</p>'}`;
+}
+
+/* ===== Public: one sheet ===== */
+let S = null;
+async function sheet(id, quiet) {
+  if (!quiet) loading("Loading sheet…");
+  let r; try { r = await api("sheet", { sheetId: Number(id) }); } catch (e) { return fail(e); }
+  if (!r.ok) return fail(r.error);
+  S = { sheet: r.sheet, entries: r.entries || [], open: S && quiet ? S.open : null };
+  drawSheet();
+}
+function drawSheet() {
+  const s = S.sheet, open = isOpen(s);
+  head(s.title, "Add your name to any open task.");
+  const slots = slotsOf(s).sort((a, b) => ((a.date || "") + (a.start || "")).localeCompare((b.date || "") + (b.start || "")));
+  const timed = slots.some(x => x.start), days = [];
+  slots.forEach(x => { const k = x.date || ""; let g = days.find(d => d.k === k); if (!g) days.push(g = { k, list: [] }); g.list.push(x); });
+  const slotHtml = sl => {
+    const who = S.entries.filter(e => e.slotId === sl.id), cap = Math.max(1, Number(sl.capacity) || 1), full = who.length >= cap;
+    const names = who.map(e => `<li>${mine[e.id] ? `<span class="me">${esc(e.name)} (you)</span>` : esc(e.name)}${e.note ? ` <span class="note">${esc(e.note)}</span>` : ""}${mine[e.id] ? ` <button class="link" data-cancel="${esc(e.id)}">Remove me</button>` : ""}</li>`).join("");
+    const form = S.open === sl.id ? `<form class="sign" data-slot="${esc(sl.id)}">
+        <label>Your name<input name="who" required maxlength="80" autocomplete="name" value="${esc(lastName)}"></label>
+        <label>Work email <span>(optional, sends you a calendar invite)</span><input name="email" type="email" maxlength="120" autocomplete="email" placeholder="${EMAIL_DOMAIN ? "you@" + esc(EMAIL_DOMAIN) : ""}" value="${esc(lastEmail)}"></label>
+        <label class="full-w">Note <span>(optional, shown with your name)</span><input name="note" maxlength="120"></label>
+        <p class="err full-w" hidden></p>
+        <div class="actions full-w"><button class="btn acc">Add my name</button><button type="button" class="btn ghost" data-close>Cancel</button></div></form>` : "";
+    return `<div class="slot${timed ? "" : " nt"}">
+      ${timed ? `<div class="time">${sl.start ? fTime(sl.start) + (sl.end ? `<small>to ${fTime(sl.end)}</small>` : "") : "Any time"}</div>` : ""}
+      <div><div class="what">${esc(sl.label || "Task")}</div><ul class="who">${names || '<li class="open">No one yet</li>'}</ul></div>
+      <div class="cap"><span>${who.length} of ${cap} filled</span><i><b style="width:${Math.min(100, who.length / cap * 100)}%"></b></i>
+        ${!open ? "" : full ? '<span class="full">Full</span>' : S.open === sl.id ? "" : `<button class="btn sm" data-open="${esc(sl.id)}">Sign up</button>`}</div>
+      ${form}</div>`;
+  };
+  app.innerHTML = `<a class="back" href="#">← All sheets</a>
+    ${whenLine(s) ? `<p class="when">${esc(whenLine(s))}</p>` : ""}
+    ${s.description ? `<p class="desc">${esc(s.description)}</p>` : ""}
+    ${open ? "" : '<p class="closed">This sheet is closed. You can still see who signed up.</p>'}
+    <div class="tools"><button class="btn ghost sm" data-copy>Copy link to this sheet</button><button class="btn ghost sm" data-refresh>Refresh</button></div>
+    ${days.map(g => `<section class="day"><h3>${g.k ? esc(fDate(g.k)) : "Tasks"}</h3>${g.list.map(slotHtml).join("")}</section>`).join("") || '<p class="empty">This sheet has no tasks yet.</p>'}`;
+  const f = app.querySelector("form.sign"); if (f) f.elements.who.focus();
+}
+
+/* ===== Admin: sheet list ===== */
+function pinForm(msg) {
+  head("Organizer admin", "Enter the organizer PIN to manage sheets.");
+  app.innerHTML = `<form id="pf" class="stack-f" style="max-width:22em">
+    <label>Organizer PIN<input name="pin" type="password" required autocomplete="off" inputmode="numeric"></label>
+    <p class="err"${msg ? "" : " hidden"}>${esc(msg || "")}</p>
+    <div class="actions"><button class="btn">Unlock</button><a class="back" href="#">Back to sign-ups</a></div></form>`;
+  app.querySelector("input").focus();
+}
+async function adminHome() {
+  if (!pin) return pinForm();
+  head("Organizer admin", "Create sheets, set tasks and headcounts, and clear out old sign-ups.");
+  loading();
+  let r; try { r = await api("adminSheets"); } catch (e) { return fail(e, "#admin"); }
+  if (!r.ok) { setPin(""); return pinForm(r.error); }
+  const rows = (r.sheets || []).sort((a, b) => isOpen(b) - isOpen(a) || b.id - a.id).map(s => {
+    const sl = slotsOf(s);
+    return `<div class="row"><div><h3><a href="#admin-edit-${esc(s.id)}" style="color:inherit;text-decoration:none">${esc(s.title)}</a></h3>
+        <p><span class="badge${isOpen(s) ? " on" : ""}">${isOpen(s) ? "Open" : "Closed"}</span>${plural(sl.length, "task")}${range(sl, s) ? ", " + esc(range(sl, s)) : ""}</p></div>
+      <div class="actions"><a class="btn ghost sm" href="#admin-edit-${esc(s.id)}">Edit</a><button class="btn del sm" data-delsheet="${esc(s.id)}">Delete</button></div></div>`;
+  }).join("");
+  app.innerHTML = `<div class="bar"><h2>All sheets</h2><div class="actions"><a class="btn" href="#admin-new">New sheet</a><button class="btn ghost" data-lock>Lock</button></div></div>
+    ${rows || '<p class="empty">No sheets yet. Create one to get started.</p>'}`;
+}
+
+/* ===== Admin: create or edit a sheet ===== */
+let E = null;
+function trow(t = {}, count = 0) {
+  return `<div class="trow" data-id="${esc(t.id || "")}" data-count="${count}">
+    <label class="tname">Task<input name="label" maxlength="80" placeholder="e.g. Pizza pickup" value="${esc(t.label || "")}"></label>
+    <label>People needed<input type="number" name="cap" min="1" max="200" value="${esc(t.capacity || 1)}"></label>
+    <label>Date<input type="date" name="date" value="${esc(t.date || "")}"></label>
+    <label>Start<input type="time" name="start" value="${esc(t.start || "")}"></label>
+    <label>End<input type="time" name="end" value="${esc(t.end || "")}"></label>
+    <button type="button" class="x" data-deltask aria-label="Delete this task">×</button>
+    ${count ? `<p class="cnt">${plural(count, "person")} signed up</p>`.replace("persons", "people") : ""}</div>`;
+}
+async function adminEdit(id) {
+  if (!pin) return pinForm();
+  let s = { title: "", description: "", isOpen: true, slots: "[]", eventDate: "", eventStart: "", eventEnd: "", location: "" }, ents = [];
+  if (id) {
+    loading("Loading sheet…");
+    let r; try { r = await api("adminSheet", { sheetId: Number(id) }); } catch (e) { return fail(e, "#admin"); }
+    if (!r.ok) { if (/PIN/.test(r.error || "")) { setPin(""); return pinForm(r.error); } return fail(r.error, "#admin"); }
+    s = r.sheet; ents = r.entries || [];
+  }
+  E = { id: id ? Number(id) : null, entries: ents };
+  head(id ? "Edit sheet" : "New sheet", id ? s.title : "Set the title, the tasks, and how many people each task needs.");
+  const tasks = slotsOf(s), count = t => ents.filter(e => e.slotId === t.id).length;
+  app.innerHTML = `<a class="back" href="#admin">← All sheets</a>
+  ${id ? "" : '<div class="actions" style="margin:6px 0 18px"><button type="button" class="btn ghost sm" data-template>Start from White Elephant template</button></div>'}
+  <form class="stack-f" id="ef">
+    <label>Sheet title<input name="title" required maxlength="120" value="${esc(s.title)}"></label>
+    <label>Description <span>(optional)</span><textarea name="desc" maxlength="1000" placeholder="Date, place, what to bring, who to contact">${esc(s.description)}</textarea></label>
+    <div><h3 style="font-size:20px;margin-bottom:4px">When and where</h3><p class="hint">Used for the calendar invites. A task with its own date or times below overrides these.</p></div>
+    <div class="evgrid">
+      <label>Date<input type="date" name="evDate" value="${esc(s.eventDate || "")}"></label>
+      <label>Start<input type="time" name="evStart" value="${esc(s.eventStart || "")}"></label>
+      <label>End<input type="time" name="evEnd" value="${esc(s.eventEnd || "")}"></label>
+      <label class="loc">Location<input name="evLoc" maxlength="120" placeholder="e.g. Board room" value="${esc(s.location || "")}"></label>
+    </div>
+    <label class="check"><input type="checkbox" name="open"${isOpen(s) ? " checked" : ""}> Open for sign-ups</label>
+    <div><h3 style="font-size:20px;margin-bottom:4px">Tasks</h3><p class="hint">Set how many people each task needs. Leave date and times blank to use the event's.</p></div>
+    <div class="tasks" id="tl">${(tasks.length ? tasks : [{}]).map(t => trow(t, count(t))).join("")}</div>
+    <div class="actions"><button type="button" class="btn ghost" data-addtask>Add a task</button></div>
+    <p class="err" hidden></p>
+    <div class="actions"><button class="btn acc">${id ? "Save changes" : "Create sheet"}</button>${id ? `<a class="btn ghost" href="#sheet-${E.id}">View sign-up page</a>` : ""}</div>
+  </form>
+  ${!id ? "" : `<section class="adm"><h3>Sign-ups</h3>
+    ${tasks.map(t => { const list = ents.filter(e => e.slotId === t.id); return `<div class="aslot"><div class="what">${esc(t.label || "Task")} <span class="note">${list.length} of ${esc(t.capacity)}</span></div>
+      ${list.length ? `<ul class="who">${list.map(e => `<li>${esc(e.name)}${e.email ? ` <span class="note">${esc(e.email)}</span>` : ""}${e.note ? ` <span class="note">(${esc(e.note)})</span>` : ""} <button class="link" data-rement="${esc(e.id)}" data-slot="${esc(t.id)}">Remove</button></li>`).join("")}</ul>` : '<p class="hint">No one yet</p>'}</div>`; }).join("") || '<p class="hint">No tasks yet.</p>'}
+  </section>
+  <section class="adm danger"><h3>Delete this sheet</h3><p class="hint" style="margin-bottom:12px">Removes the sheet and all of its sign-ups. This can't be undone.</p>
+    <button class="btn del" data-delsheet="${E.id}">Delete sheet</button></section>`}`;
+}
+
+/* ===== Clicks ===== */
+app.addEventListener("click", async e => {
+  const b = e.target.closest("button"); if (!b) return;
+  const d = b.dataset;
+  if (d.open) { S.open = d.open; drawSheet(); }
+  else if ("close" in d) { S.open = null; drawSheet(); }
+  else if ("refresh" in d) { await sheet(S.sheet.id, true); toast("Up to date"); }
+  else if ("copy" in d) {
+    const url = location.href.split("#")[0] + "#sheet-" + S.sheet.id;
+    try { await navigator.clipboard.writeText(url); toast("Link copied"); } catch (err) { toast(url); }
+  }
+  else if (d.cancel) {
+    if (!sure(b, "Tap again to remove")) return;
+    b.disabled = true;
+    let r; try { r = await api("cancel", { entryId: Number(d.cancel), cancelCode: mine[d.cancel] }); } catch (err) { r = { ok: false, error: err.message }; }
+    if (r.ok) { delete mine[d.cancel]; remember(); toast("You've been removed"); } else toast(r.error || "Could not remove that sign-up.");
+    sheet(S.sheet.id, true);
+  }
+  else if ("lock" in d) { setPin(""); pinForm(); }
+  else if (d.delsheet) {
+    if (!sure(b, "Tap again to delete")) return;
+    b.disabled = true;
+    let r; try { r = await api("adminDeleteSheet", { sheetId: Number(d.delsheet) }); } catch (err) { r = { ok: false, error: err.message }; }
+    if (!r.ok) { b.disabled = false; return toast(r.error || "Could not delete that sheet."); }
+    toast("Sheet deleted");
+    if (location.hash === "#admin") adminHome(); else location.hash = "admin";
+  }
+  else if (d.rement) {
+    if (!sure(b, "Tap again to remove")) return;
+    b.disabled = true;
+    let r; try { r = await api("adminRemoveEntry", { entryId: Number(d.rement) }); } catch (err) { r = { ok: false, error: err.message }; }
+    if (!r.ok) { b.disabled = false; return toast(r.error || "Could not remove that sign-up."); }
+    const li = b.closest("li"), ul = li.parentElement; li.remove();
+    if (!ul.children.length) ul.outerHTML = '<p class="hint">No one yet</p>';
+    E.entries = E.entries.filter(x => x.id != d.rement);
+    const row = [...app.querySelectorAll(".trow")].find(x => x.dataset.id === d.slot);
+    if (row) { const n = E.entries.filter(x => x.slotId === d.slot).length; row.dataset.count = n; const c = row.querySelector(".cnt"); if (c) n ? c.textContent = plural(n, "person").replace("persons", "people") + " signed up" : c.remove(); }
+    toast("Sign-up removed");
+  }
+  else if ("addtask" in d) {
+    $("#tl").insertAdjacentHTML("beforeend", trow());
+    $("#tl").lastElementChild.querySelector("[name=label]").focus();
+  }
+  else if ("deltask" in d) {
+    const row = b.closest(".trow"), n = Number(row.dataset.count) || 0;
+    if (n && !b.dataset.armed) {
+      b.dataset.armed = "1"; let c = row.querySelector(".cnt");
+      c.textContent = "Tap × again to delete this task. Its " + plural(n, "sign-up") + " will be removed when you save."; c.classList.add("warn");
+      return;
+    }
+    row.remove();
+    if (!app.querySelector(".trow")) $("#tl").insertAdjacentHTML("beforeend", trow());
+  }
+  else if ("template" in d) {
+    const f = $("#ef");
+    if (!f.elements.title.value.trim()) f.elements.title.value = TEMPLATE.title;
+    if (!f.elements.desc.value.trim()) f.elements.desc.value = TEMPLATE.description;
+    $("#tl").innerHTML = TEMPLATE.tasks.map(t => trow(t)).join("");
+    toast("Template loaded. Adjust anything, then create.");
+  }
+});
+
+/* ===== Forms ===== */
+app.addEventListener("submit", async e => {
+  e.preventDefault();
+  const f = e.target, err = f.querySelector(".err"), btn = f.querySelector("button:not([type])");
+  const showErr = m => { err.textContent = m; err.hidden = false; btn.disabled = false; };
+  err.hidden = true; btn.disabled = true;
+  if (f.classList.contains("sign")) {
+    const name = f.elements.who.value.trim(), email = f.elements.email.value.trim(), note = f.elements.note.value.trim();
+    if (!name) return showErr("Please enter your name.");
+    if (!okEmail(email)) return showErr("Calendar invites only go to @" + EMAIL_DOMAIN + " addresses. Use your work email or leave it blank.");
+    let r; try { r = await api("signup", { sheetId: S.sheet.id, slotId: f.dataset.slot, name, email, note }); } catch (x) { return showErr(x.message); }
+    if (!r.ok) return showErr(r.error || "Could not sign you up.");
+    mine[r.id] = r.cancelCode; lastName = name; lastEmail = email; remember();
+    S.open = null; await sheet(S.sheet.id, true); toast(email ? "You're signed up. Watch your email for the calendar invite." : "You're signed up");
+  } else if (f.id === "pf") {
+    setPin(f.elements.pin.value.trim()); adminHome();
+  } else if (f.id === "ef") {
+    const title = f.elements.title.value.trim();
+    const tasks = [...f.querySelectorAll(".trow")].map(r => ({
+      id: r.dataset.id || rid("t"), label: r.querySelector("[name=label]").value.trim(),
+      capacity: Math.max(1, parseInt(r.querySelector("[name=cap]").value, 10) || 1),
+      date: r.querySelector("[name=date]").value, start: r.querySelector("[name=start]").value, end: r.querySelector("[name=end]").value
+    })).filter(t => t.label);
+    if (!title) return showErr("Please give the sheet a title.");
+    if (!tasks.length) return showErr("Add at least one task with a name.");
+    let r; try { r = await api("adminSave", { sheetId: E.id, title, description: f.elements.desc.value.trim(), isOpen: f.elements.open.checked, slots: tasks,
+      eventDate: f.elements.evDate.value, eventStart: f.elements.evStart.value, eventEnd: f.elements.evEnd.value, location: f.elements.evLoc.value.trim() }); } catch (x) { return showErr(x.message); }
+    if (!r.ok) return showErr(r.error || "Could not save the sheet.");
+    toast(E.id ? "Saved" : "Sheet created");
+    if (E.id) adminEdit(E.id); else location.hash = "admin-edit-" + r.id;
+  }
+});
+
+/* ===== Routing: #sheet-12, #admin, #admin-new, #admin-edit-12 ===== */
+function route() {
+  const h = location.hash.slice(1); let m;
+  window.scrollTo(0, 0); S = null;
+  if ((m = h.match(/^sheet-(\d+)$/))) sheet(m[1]);
+  else if (h === "admin") adminHome();
+  else if (h === "admin-new") adminEdit(null);
+  else if ((m = h.match(/^admin-edit-(\d+)$/))) adminEdit(m[1]);
+  else home();
+}
+window.addEventListener("hashchange", route);
+route();
+}
+</script>
+</body>
+</html>
